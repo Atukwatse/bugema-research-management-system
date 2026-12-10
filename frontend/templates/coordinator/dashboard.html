@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Coordinator Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research overview</h1><p>{{ g.user.department_name or 'All departments' }}</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('coordinator.new_project') }}">+ Register project</a><a class="btn" href="{{ url_for('coordinator.reports') }}">📊 Generate reports</a></div></div>
+<div class="stats">
+  <div class="stat"><a href="{{ url_for('coordinator.projects') }}"><div class="label">Research projects</div><div class="value">{{ s.total }}</div></a></div>
+  <div class="stat gold"><a href="{{ url_for('coordinator.topics') }}"><div class="label">Topics to approve</div><div class="value">{{ s.pending_topics }}</div></a></div>
+  <div class="stat red"><a href="{{ url_for('coordinator.projects', supervisor='none', topic='Approved') }}"><div class="label">No supervisor</div><div class="value">{{ s.no_supervisor }}</div></a></div>
+  <div class="stat"><a href="{{ url_for('coordinator.submissions', status='Submitted') }}"><div class="label">Awaiting review</div><div class="value">{{ s.awaiting_review }}</div></a></div>
+  <div class="stat gold"><a href="{{ url_for('coordinator.projects', stage='Examination') }}"><div class="label">In examination</div><div class="value">{{ s.examination }}</div></a></div>
+  <div class="stat green"><a href="{{ url_for('coordinator.projects', stage='Completed') }}"><div class="label">Completed</div><div class="value">{{ s.completed }}</div></a></div>
+</div>
+{% if attention %}
+<div class="card" style="border-color:#f1d697"><h3>⚠ Needs your attention</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Research title</th><th>Issue</th><th></th></tr>
+  {% for p in attention %}<tr><td>{{ p.student_name }}</td><td style="max-width:420px">{{ p.title }}</td>
+    <td>{% if p.topic_status == 'Pending' %}<span class="badge warn">Topic awaiting approval</span>{% elif not p.supervisor_id %}<span class="badge bad">Supervisor not assigned</span>{% else %}<span class="badge warn">Examiner not assigned</span>{% endif %}</td>
+    <td><a class="btn sm gold" href="{{ url_for('main.project_detail', project_id=p.id) }}">Take action</a></td></tr>{% endfor %}
+</table></div></div>
+{% endif %}
+<div class="grid g2">
+  <div class="card"><h3>Projects by research stage</h3>{{ m.bars(s.by_stage) }}</div>
+  <div class="card"><h3>Submissions by status</h3>{{ m.bars(s.by_status or {'No submissions': 0}, 'gold') }}</div>
+</div>
+<div class="grid g-main" style="margin-top:18px">
+  <div class="card"><div class="card-head"><h3>Recent submissions</h3><a href="{{ url_for('coordinator.submissions') }}">All →</a></div>
+    <div class="table-wrap"><table class="t"><tr><th>Student</th><th>Stage</th><th>Status</th><th>Submitted</th></tr>
+    {% for r in recent %}<tr><td><a href="{{ url_for('main.project_detail', project_id=r.project_id) }}">{{ r.student_name }}</a></td><td>{{ r.stage }} v{{ r.version }}</td><td>{{ m.badge(r.status) }}</td><td>{{ r.submitted_at|dt }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No submissions yet.</td></tr>{% endfor %}</table></div></div>
+  <div>
+    <div class="card"><h3>Supervisor workload</h3><div class="table-wrap"><table class="t"><tr><th>Supervisor</th><th>Active</th><th>Pending</th></tr>
+      {% for l in loads %}<tr><td>{{ l.full_name }}</td><td>{{ l.active }}</td><td>{% if l.pending %}<span class="badge warn">{{ l.pending }}</span>{% else %}0{% endif %}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No supervisors.</td></tr>{% endfor %}</table></div></div>
+    <div class="card"><div class="card-head"><h3>Upcoming deadlines</h3><a href="{{ url_for('coordinator.deadlines') }}">Manage →</a></div>
+      <ul class="list">{% for d in deadlines %}<li><div style="flex:1">{{ d.title }}<br><small class="muted">{{ d.stage }}</small></div><span class="when"><b>{{ d.due_date|d }}</b></span></li>
+      {% else %}<li class="muted">No upcoming deadlines.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Profile</h1><p>Manage your personal details and password.</p></div></div>
+<div class="grid g2">
+  <form method="post" class="card">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="details">
+    <h2>Personal details</h2>
+    <dl class="kv" style="margin:10px 0 16px">
+      <dt>Email</dt><dd>{{ g.user.email }}</dd>
+      <dt>Role</dt><dd>{{ ROLES[g.user.role] }}</dd>
+      <dt>{{ 'Registration No.' if g.user.role == 'student' else 'Staff No.' }}</dt><dd>{{ g.user.id_number or '—' }}</dd>
+      <dt>Department</dt><dd>{{ g.user.department_name or 'All departments' }}</dd>
+      <dt>Last login</dt><dd>{{ g.user.last_login|dt }}</dd>
+    </dl>
+    <div class="field"><label>Full name</label><input type="text" name="full_name" value="{{ g.user.full_name }}" required></div>
+    <div class="field"><label>Phone</label><input type="tel" name="phone" value="{{ g.user.phone or '' }}"></div>
+    {% if g.user.role == 'student' %}
+    <div class="row">
+      <div class="field"><label>Programme</label><input type="text" name="programme" value="{{ g.user.programme or '' }}"></div>
+      <div class="field"><label>Year of study</label><input type="text" name="year_of_study" value="{{ g.user.year_of_study or '' }}"></div>
+    </div>
+    {% endif %}
+    <button class="btn">Save details</button>
+  </form>
+  <form method="post" class="card">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+    <h2>Change password</h2>
+    <div class="field"><label>Current password</label><input type="password" name="current_password" required></div>
+    <div class="field"><label>New password</label><input type="password" name="new_password" required><div class="help">At least 8 characters with letters and numbers.</div></div>
+    <div class="field"><label>Confirm new password</label><input type="password" name="confirm_password" required></div>
+    <button class="btn">Change password</button>
+  </form>
+</div>
+{% endblock %}

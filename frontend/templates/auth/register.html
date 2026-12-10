@@ -1,0 +1,34 @@
+{% extends 'auth/_layout.html' %}
+{% block title %}Create account{% endblock %}
+{% block cardclass %}wide{% endblock %}
+{% block content %}
+<h1>Create a student account</h1>
+<p class="muted">Staff accounts (supervisors, coordinators, examiners) are created by the system administrator.</p>
+<form method="post" class="card" style="margin-top:14px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="row">
+    <div class="field"><label>Full name *</label><input type="text" name="full_name" value="{{ form.full_name }}" required></div>
+    <div class="field"><label>Registration number *</label><input type="text" name="id_number" value="{{ form.id_number }}" placeholder="21/BCS/BU/R/0001" required></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Email address *</label><input type="email" name="email" value="{{ form.email }}" required></div>
+    <div class="field"><label>Phone</label><input type="tel" name="phone" value="{{ form.phone }}"></div>
+  </div>
+  <div class="field"><label>Department *</label>
+    <select name="department_id" required>
+      <option value="">— Select your department —</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if form.department_id|string == d.id|string }}>{{ d.name }} ({{ d.school }})</option>{% endfor %}
+    </select></div>
+  <div class="row">
+    <div class="field"><label>Programme of study</label><input type="text" name="programme" value="{{ form.programme }}" placeholder="Bachelor of Science in Computer Science"></div>
+    <div class="field"><label>Year of study</label>
+      <select name="year_of_study">{% for y in ['Year 1','Year 2','Year 3','Year 4'] %}<option {{ 'selected' if form.year_of_study == y or (not form.year_of_study and y == 'Year 3') }}>{{ y }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Password *</label><input type="password" name="password" required><div class="help">At least 8 characters with letters and numbers.</div></div>
+    <div class="field"><label>Confirm password *</label><input type="password" name="confirm_password" required></div>
+  </div>
+  <button class="btn" style="width:100%;justify-content:center">Create account</button>
+  <p style="margin:14px 0 0;text-align:center;font-size:13.5px">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</form>
+{% endblock %}

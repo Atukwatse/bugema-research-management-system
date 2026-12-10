@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if u else 'New' }} User{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit user: ' ~ u.full_name if u else 'Create user account' }}</h1><p>Assign the role that controls what this user can access.</p></div></div>
+<form method="post" class="card" style="max-width:820px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="row">
+    <div class="field"><label>Full name *</label><input type="text" name="full_name" value="{{ form.full_name or '' }}" required></div>
+    <div class="field"><label>Email *</label><input type="email" name="email" value="{{ form.email or '' }}" required></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Role *</label><select name="role" required>{% for k, v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if form.role == k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Staff no. / Registration no.</label><input type="text" name="id_number" value="{{ form.id_number or '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Department</label><select name="department_id"><option value="">— None / all departments —</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if form.department_id|string == d.id|string }}>{{ d.name }}</option>{% endfor %}</select>
+      <div class="help">A coordinator with no department can see every department.</div></div>
+    <div class="field"><label>Phone</label><input type="tel" name="phone" value="{{ form.phone or '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Programme (students)</label><input type="text" name="programme" value="{{ form.programme or '' }}"></div>
+    <div class="field"><label>Year of study (students)</label><input type="text" name="year_of_study" value="{{ form.year_of_study or '' }}"></div>
+  </div>
+  {% if not u %}<div class="field" style="max-width:380px"><label>Initial password *</label><input type="text" name="password" required value="{{ form.password or '' }}"><div class="help">At least 8 characters with letters and numbers. Ask the user to change it after first login.</div></div>{% endif %}
+  <div class="actions"><button class="btn">{{ 'Save changes' if u else 'Create account' }}</button><a class="btn ghost" href="{{ url_for('admin.users') }}">Cancel</a></div>
+</form>
+{% endblock %}

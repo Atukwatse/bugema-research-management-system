@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Topic Approvals{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research topic approvals</h1><p>Review topics proposed by students. Approved topics can then be assigned a supervisor.</p></div></div>
+{% for p in pending %}
+<div class="card">
+  <div class="card-head"><div><h3 style="margin:0">{{ p.title }}</h3><small class="muted">{{ p.student_name }} · {{ p.student_reg }} · {{ p.student_programme or '' }} · submitted {{ p.updated_at|d }}</small></div>{{ m.badge(p.topic_status) }}</div>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div><h4>Problem statement</h4><p style="white-space:pre-wrap">{{ p.problem or '—' }}</p></div>
+    <div><h4>Objectives</h4><p style="white-space:pre-wrap">{{ p.objectives or '—' }}</p>{% if p.keywords %}<small class="muted">Keywords: {{ p.keywords }}</small>{% endif %}</div>
+  </div>
+  <form method="post" action="{{ url_for('coordinator.decide_topic', project_id=p.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><textarea name="comment" rows="2" placeholder="Comment to the student (required when rejecting)"></textarea></div>
+    <div class="actions"><button class="btn green" name="decision" value="Approved">✓ Approve topic</button><button class="btn red" name="decision" value="Rejected">✗ Reject / ask to revise</button>
+      <a class="btn ghost" href="{{ url_for('main.project_detail', project_id=p.id) }}">Open project</a></div>
+  </form>
+</div>
+{% else %}
+<div class="card empty">🎉 No topics are waiting for approval.</div>
+{% endfor %}
+<div class="card"><h3>Recently decided</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Title</th><th>Decision</th><th>Supervisor</th><th></th></tr>
+  {% for p in decided %}<tr><td>{{ p.student_name }}</td><td style="max-width:420px">{{ p.title }}</td><td>{{ m.badge(p.topic_status) }}</td><td>{{ p.supervisor_name or '—' }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('main.project_detail', project_id=p.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="5" class="empty">None yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

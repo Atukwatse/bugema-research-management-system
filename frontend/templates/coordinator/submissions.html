@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Submissions{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research submissions</h1><p>Status of all documents submitted in your department.</p></div></div>
+<form class="card filters" method="get"><div class="field"><label>Status</label><select name="status" onchange="this.form.submit()"><option value="">All statuses</option>
+  {% for s in ['Submitted','Under Review','Corrections Required','Approved','Rejected'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select></div></form>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Stage</th><th>Version</th><th>Document</th><th>Supervisor</th><th>Submitted</th><th>Status</th><th>Reviewed</th></tr>
+  {% for s in rows %}<tr><td><a href="{{ url_for('main.project_detail', project_id=s.project_id) }}">{{ s.student_name }}</a></td><td>{{ s.stage }}</td><td>v{{ s.version }}</td>
+    <td><a href="{{ url_for('main.download', sub_id=s.id) }}">{{ s.original_name }}</a></td><td>{{ s.supervisor_name or '—' }}</td><td>{{ s.submitted_at|dt }}</td><td>{{ m.badge(s.status) }}</td><td>{{ s.reviewed_at|dt }}</td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No submissions found.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

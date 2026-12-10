@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Research Projects{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research projects</h1><p>{{ rows|length }} project(s) found.</p></div>
+  <a class="btn" href="{{ url_for('coordinator.new_project') }}">+ Register project</a></div>
+<form class="card filters" method="get">
+  <div class="field"><label>Search</label><input type="search" name="q" value="{{ args.q }}" placeholder="Title, student or reg. no."></div>
+  <div class="field"><label>Stage</label><select name="stage"><option value="">All stages</option>{% for s in STAGES %}<option {{ 'selected' if args.stage == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Topic</label><select name="topic"><option value="">Any</option>{% for s in ['Pending','Approved','Rejected'] %}<option {{ 'selected' if args.topic == s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Supervisor</label><select name="supervisor"><option value="">All</option><option value="none" {{ 'selected' if args.supervisor == 'none' }}>Not assigned</option>
+    {% for s in supervisors %}<option value="{{ s.id }}" {{ 'selected' if args.supervisor == s.id|string }}>{{ s.full_name }}</option>{% endfor %}</select></div>
+  <button class="btn">Filter</button> <a class="btn ghost" href="{{ url_for('coordinator.projects') }}">Clear</a>
+</form>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Research title</th><th>Supervisor</th><th>Topic</th><th>Stage</th><th>Progress</th><th>Latest status</th><th></th></tr>
+  {% for p in rows %}<tr>
+    <td><b>{{ p.student_name }}</b><br><small class="muted">{{ p.student_reg }}</small></td>
+    <td style="max-width:300px"><a href="{{ url_for('main.project_detail', project_id=p.id) }}">{{ p.title }}</a>{% if g.user.role == 'admin' %}<br><small class="muted">{{ p.department_name }}</small>{% endif %}</td>
+    <td>{{ p.supervisor_name or '' }}{% if not p.supervisor_name %}<span class="badge bad">Not assigned</span>{% endif %}</td>
+    <td>{{ m.badge(p.topic_status) }}</td><td>{{ m.stage_badge(p.stage) }}</td><td>{{ m.progress(p.stage) }}</td>
+    <td>{{ m.badge(p.last_status) if p.last_status else '—' }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('main.project_detail', project_id=p.id) }}">Manage</a></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No projects match these filters.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

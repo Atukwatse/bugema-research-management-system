@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Evaluate Research{% endblock %}
+{% block content %}
+<div class="page-head"><div><small class="muted"><a href="{{ url_for('examiner.dashboard') }}">← Assigned research</a></small>
+  <h1 style="max-width:900px">{{ p.title }}</h1><p>{{ p.student_name }} ({{ p.student_reg }}) · {{ p.department_name }} · Supervisor: {{ p.supervisor_name }}</p></div></div>
+<div class="grid g-main">
+  <div>
+    {% if ev.status == 'Submitted' %}
+      <div class="card" style="background:#f6fcf8;border-color:#b5e2c4">
+        <h3>Your evaluation (submitted {{ ev.submitted_at|dt }})</h3>
+        <div style="display:flex;gap:28px;align-items:center;margin:8px 0 12px"><div><small class="muted">SCORE</small><div class="big-grade" style="font-size:2rem">{{ ev.score }}</div></div>
+          <div><small class="muted">GRADE</small><div class="big-grade" style="font-size:2rem">{{ ev.grade }}</div></div><div><small class="muted">RECOMMENDATION</small><h3 style="margin:0">{{ ev.recommendation }}</h3></div></div>
+        <div class="feedback">{{ ev.comments }}</div>
+      </div>
+    {% else %}
+    <form method="post" class="card">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h3>Evaluation form</h3>
+      <div class="row">
+        <div class="field"><label>Score (0–100) *</label><input type="number" name="score" min="0" max="100" step="0.5" value="{{ form.score or '' }}" required>
+          <div class="help">Grades: A 80+, B+ 75–79, B 70–74, C+ 65–69, C 60–64, D+ 55–59, D 50–54, F below 50</div></div>
+        <div class="field"><label>Recommendation *</label><select name="recommendation" required><option value="">— Select —</option>
+          {% for r in recommendations %}<option {{ 'selected' if form.recommendation == r }}>{{ r }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="field"><label>Examiner's comments *</label><textarea name="comments" rows="8" required placeholder="Strengths, weaknesses, required corrections…">{{ form.comments or '' }}</textarea></div>
+      <button class="btn gold" data-confirm="Submit this evaluation? It cannot be changed afterwards.">Submit evaluation</button>
+    </form>
+    {% endif %}
+  </div>
+  <div>
+    <div class="card"><h3>Research documents</h3>
+      {% for d in docs %}<div class="version"><b>{{ d.stage }}</b> v{{ d.version }}<br><a href="{{ url_for('main.download', sub_id=d.id) }}">{{ d.original_name }}</a> <small class="muted">{{ human_size(d.file_size) }}</small></div>
+      {% else %}<p class="muted">No approved documents found.</p>{% endfor %}</div>
+    <div class="card"><h3>Abstract</h3>
+      {% if p.problem %}<h4>Problem</h4><p>{{ p.problem }}</p>{% endif %}
+      {% if p.objectives %}<h4>Objectives</h4><p style="white-space:pre-wrap">{{ p.objectives }}</p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

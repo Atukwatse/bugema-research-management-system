@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}System Logs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>System logs &amp; audit trail</h1><p>{{ total }} recorded event(s).</p></div></div>
+<form class="card filters" method="get">
+  <div class="field"><label>Search</label><input type="search" name="q" value="{{ args.q }}" placeholder="User or details"></div>
+  <div class="field"><label>Action</label><select name="action"><option value="">All actions</option>{% for a in actions %}<option {{ 'selected' if args.action == a }}>{{ a }}</option>{% endfor %}</select></div>
+  <button class="btn">Filter</button> <a class="btn ghost" href="{{ url_for('admin.logs') }}">Clear</a>
+</form>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Details</th><th>IP address</th></tr>
+  {% for l in rows %}<tr><td style="white-space:nowrap">{{ l.created_at|dt }}</td><td>{{ l.full_name or 'System' }}</td><td>{{ ROLES.get(l.role, '') }}</td><td><code>{{ l.action }}</code></td><td>{{ l.details }}</td><td>{{ l.ip_address or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No log entries.</td></tr>{% endfor %}
+</table></div>
+{% if pages > 1 %}<div class="actions" style="margin-top:12px">
+  {% if page > 1 %}<a class="btn sm ghost" href="{{ url_for('admin.logs', page=page-1, action=args.action, q=args.q) }}">← Newer</a>{% endif %}
+  <small class="muted">Page {{ page }} of {{ pages }}</small>
+  {% if page < pages %}<a class="btn sm ghost" href="{{ url_for('admin.logs', page=page+1, action=args.action, q=args.q) }}">Older →</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

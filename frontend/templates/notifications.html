@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Updates about research activities that concern you.</p></div>
+  {% if rows %}<form method="post" action="{{ url_for('main.read_all') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost">Mark all as read</button></form>{% endif %}
+</div>
+<div class="card">
+  <ul class="list">
+    {% for n in rows %}
+      <li><div style="flex:1"><a href="{{ url_for('main.open_notification', nid=n.id) }}" class="{{ 'unread' if not n.is_read }}" style="color:inherit">{{ n.message }}</a></div><span class="when">{{ n.created_at|dt }}</span></li>
+    {% else %}
+      <li class="empty" style="display:block">You have no notifications yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

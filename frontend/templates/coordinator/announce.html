@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Send Notification{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Send a notification</h1><p>Send an announcement to stakeholders in {{ g.user.department_name or 'all departments' }}.</p></div></div>
+<form method="post" class="card" style="max-width:720px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>Send to *</label><div class="checks">
+    <label><input type="checkbox" name="audience" value="student" checked> Students</label>
+    <label><input type="checkbox" name="audience" value="supervisor"> Supervisors</label>
+    <label><input type="checkbox" name="audience" value="examiner"> Examiners</label></div></div>
+  <div class="field"><label>Message *</label><textarea name="message" required maxlength="500" placeholder="e.g. Research presentations will take place on Friday in the main hall."></textarea></div>
+  <button class="btn">✉ Send notification</button>
+</form>
+{% endblock %}

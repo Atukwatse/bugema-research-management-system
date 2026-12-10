@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Submit Document{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{% if stage in SUBMISSION_STAGES %}Submit {{ stage }}{% else %}Submit research document{% endif %}</h1><p>{{ project.title }}</p></div>
+  <a class="btn ghost" href="{{ url_for('student.submissions') }}">View submission history</a></div>
+
+{% if block %}
+  <div class="card" style="border-color:#f0c36d;background:#fffaf0">
+    <h2 style="margin-top:0">⏳ You cannot submit yet</h2>
+    <p>{{ block }}</p>
+    <div class="table-wrap"><table class="t">
+      <tr><th>Requirement</th><th>Status</th><th>Details</th></tr>
+      {% for c in checklist %}
+      <tr>
+        <td>{{ c.label }}</td>
+        <td>{% if c.done %}<span style="color:#1a7f37;font-weight:700">✔ Done</span>{% else %}<span style="color:#b54708;font-weight:700">… Pending</span>{% endif %}</td>
+        <td><small class="muted">{{ c.detail }}</small></td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    <p class="muted" style="margin-bottom:0">When the pending items are completed, reload this page to upload your document.</p>
+  </div>
+
+  <div class="grid g-main">
+    <div class="card">
+      <h3>What happens next</h3>
+      <ul class="list">
+        <li><div style="flex:1">Your supervisor reviews the document you submitted.</div></li>
+        <li><div style="flex:1">They approve it, request corrections, or comment.</div></li>
+        <li><div style="flex:1">If corrections are requested, this page unlocks so you can upload a new version.</div></li>
+      </ul>
+      <div class="actions" style="margin-top:12px">
+        <a class="btn ghost" href="{{ url_for('student.submissions') }}">See what you have submitted</a>
+        <a class="btn ghost" href="{{ url_for('main.project_detail', project_id=project.id) }}">Open my project</a>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Previous versions of {{ stage }}</h3>
+      {% for s in previous %}
+        <div class="version"><b>v{{ s.version }}</b> {{ m.badge(s.status) }}<br><small class="muted">{{ s.submitted_at|dt }}</small>
+          {% if s.last_feedback %}<div class="feedback">{{ s.last_feedback }}</div>{% endif %}</div>
+      {% else %}<p class="muted">No submissions for this stage yet.</p>{% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="grid g-main">
+    <form method="post" enctype="multipart/form-data" class="card">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <p>This will be <b>{{ stage }} — version {{ (previous|length) + 1 }}</b>. Your supervisor, <b>{{ project.supervisor_name }}</b>, will be notified.</p>
+      <div class="field"><label for="document">Research document *</label>
+        <input type="file" id="document" name="document" required accept=".pdf,.doc,.docx,.odt,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.rtf">
+        <div class="help" id="document-info">PDF or Word preferred. Maximum 25 MB.</div></div>
+      <div class="field"><label>Notes to supervisor</label><textarea name="notes" placeholder="e.g. Corrections made: updated chapter 2 literature review…"></textarea></div>
+      <button class="btn gold">⇪ Upload and submit</button>
+    </form>
+    <div class="card">
+      <h3>Previous versions of {{ stage }}</h3>
+      {% for s in previous %}
+        <div class="version"><b>v{{ s.version }}</b> {{ m.badge(s.status) }}<br><small class="muted">{{ s.submitted_at|dt }}</small>
+          {% if s.last_feedback %}<div class="feedback">{{ s.last_feedback }}</div>{% endif %}</div>
+      {% else %}<p class="muted">This is your first submission for this stage.</p>{% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

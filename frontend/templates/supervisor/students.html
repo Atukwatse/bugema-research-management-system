@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}My Students{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My students</h1><p>All students assigned to you and their research status.</p></div></div>
+<div class="card">{% include 'supervisor/_table.html' %}</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% import '_macros.html' as m with context %}
+<div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Research title</th><th>Stage</th><th>Progress</th><th>Latest submission</th><th>Last activity</th><th></th></tr>
+  {% for s in students %}
+  <tr>
+    <td><b>{{ s.student_name }}</b><br><small class="muted">{{ s.student_reg }}</small></td>
+    <td style="max-width:320px"><a href="{{ url_for('main.project_detail', project_id=s.id) }}">{{ s.title }}</a></td>
+    <td>{{ m.stage_badge(s.stage) }}</td>
+    <td>{{ m.progress(s.stage) }}</td>
+    <td>{% if s.last_status %}{{ s.last_stage }} v{{ s.last_version }}<br>{{ m.badge(s.last_status) }}<br>
+      <a href="{{ url_for('main.download', sub_id=s.last_sub_id, view=1) }}" target="_blank">👁 Open latest</a>{% else %}<span class="muted">None yet</span>{% endif %}</td>
+    <td>{{ (s.last_at or s.updated_at)|d }}</td>
+    <td>{% if s.pending %}<a class="btn sm gold" href="{{ url_for('main.project_detail', project_id=s.id) }}">Review ({{ s.pending }})</a>{% else %}<a class="btn sm ghost" href="{{ url_for('main.project_detail', project_id=s.id) }}">Open</a>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="empty">No students have been assigned to you yet.</td></tr>{% endfor %}
+</table></div>

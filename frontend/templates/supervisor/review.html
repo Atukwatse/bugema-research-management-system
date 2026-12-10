@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Review Submission{% endblock %}
+{% block content %}
+<div class="page-head"><div><small class="muted"><a href="{{ url_for('main.project_detail', project_id=p.id) }}">← {{ p.title }}</a></small>
+  <h1>{{ sub.stage }} — version {{ sub.version }}</h1><p>{{ p.student_name }} ({{ p.student_reg }}) · submitted {{ sub.submitted_at|dt }}</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('main.download', sub_id=sub.id, view=1) }}" target="_blank">👁 Open document</a>
+    <a class="btn" href="{{ url_for('main.download', sub_id=sub.id) }}">⇩ Download</a></div>
+</div>
+<div class="card"><div class="card-head"><h3>Status</h3><small class="muted">{{ sub.original_name }} · {{ human_size(sub.file_size) }}</small></div>{{ m.pipeline(sub.status) }}
+  {% if sub.notes %}<p style="margin:12px 0 0"><b>Student's note:</b> {{ sub.notes }}</p>{% endif %}</div>
+<div class="grid g-main">
+  <div>
+    <form method="post" class="card">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h3>Provide feedback</h3>
+      <div class="field"><label>Feedback / comments *</label><textarea name="comment" rows="7" required placeholder="Write clear, specific comments the student can act on…"></textarea></div>
+      {% if can_decide %}
+        <div class="field"><label>Decision</label>
+          <div class="checks">
+            <label><input type="radio" name="decision" value="Corrections Required" checked> Request corrections</label>
+            <label><input type="radio" name="decision" value="Approved"> Approve{% if sub.stage == 'Final Submission' %} &amp; send for examination{% else %} &amp; move to next stage{% endif %}</label>
+            <label><input type="radio" name="decision" value="Rejected"> Reject</label>
+            <label><input type="radio" name="decision" value="Comment only"> Comment only (no decision yet)</label>
+          </div></div>
+      {% else %}
+        <input type="hidden" name="decision" value="Comment only">
+        <p class="note">A decision has already been made on this version, or a newer version exists. You can still add a comment.</p>
+      {% endif %}
+      <button class="btn gold">Save feedback</button>
+    </form>
+    <div class="card"><h3>Feedback on this version</h3>
+      {% for f in feedback %}<div class="feedback"><div class="meta"><b>{{ f.author_name }}</b> · {{ f.created_at|dt }} {% if f.decision %}{{ m.badge(f.decision) }}{% endif %}</div>{{ f.comment }}</div>
+      {% else %}<p class="muted">No feedback yet.</p>{% endfor %}</div>
+  </div>
+  <div class="card"><h3>Version history — {{ sub.stage }}</h3>
+    {% for h in history %}<div class="version">{% if h.id == sub.id %}<b>▶ v{{ h.version }} (this version)</b>{% else %}<a href="{{ url_for('supervisor.review', sub_id=h.id) }}">v{{ h.version }}</a>{% endif %} {{ m.badge(h.status) }}
+      <br><small class="muted">{{ h.submitted_at|dt }} · <a href="{{ url_for('main.download', sub_id=h.id) }}">{{ h.original_name }}</a></small>
+      {% if h.last_feedback and h.id != sub.id %}<div class="feedback">{{ h.last_feedback }}</div>{% endif %}</div>
+    {% endfor %}</div>
+</div>
+{% endblock %}

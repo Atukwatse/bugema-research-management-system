@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Roles & Access{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Roles &amp; access rights</h1><p>Role-based access control (NFR02). Change a user's role from <a href="{{ url_for('admin.users') }}">Users &amp; accounts</a>.</p></div></div>
+{% set Y = '<span class="badge ok">✓</span>'|safe %}{% set N = '<span class="muted">—</span>'|safe %}{% set O = '<span class="badge info">own</span>'|safe %}
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Function</th>{% for k, v in ROLES.items() %}<th>{{ v }}<br><small>{{ counts.get(k, 0) }} user(s)</small></th>{% endfor %}</tr>
+  {% for label, perms in [
+      ('Register account / log in / manage profile', 'YYYYY'),
+      ('Propose research topic', 'YNNNN'),
+      ('Submit research documents', 'YNNNN'),
+      ('View feedback, status and final results', 'OOYOY'),
+      ('View assigned students / research projects', 'NYYYY'),
+      ('Provide feedback, approve or request corrections', 'NYNNN'),
+      ('Approve / reject research topics', 'NNYNY'),
+      ('Register & manage research projects', 'NNYNY'),
+      ('Assign supervisors and examiners', 'NNYNY'),
+      ('Monitor progress & generate reports', 'NNYNY'),
+      ('Manage deadlines & send notifications', 'NNYNY'),
+      ('Evaluate research & record results', 'NNNYN'),
+      ('Manage user accounts, roles & access', 'NNNNY'),
+      ('System logs, backup & recovery', 'NNNNY')] %}
+  <tr><td>{{ label }}</td>{% for c in perms %}<td>{{ Y if c == 'Y' else (O if c == 'O' else N) }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table></div></div>
+{% endblock %}

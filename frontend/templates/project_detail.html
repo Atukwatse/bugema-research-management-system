@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Research Project{% endblock %}
+{% block content %}
+{% set r = g.user.role %}
+<div class="page-head">
+  <div>
+    <small class="muted">Project #{{ p.id }} · {{ p.department_name or '—' }}</small>
+    <h1 style="max-width:900px">{{ p.title }}</h1>
+    <p>{{ p.student_name }} ({{ p.student_reg }}) · Supervisor: {{ p.supervisor_name or 'Not yet assigned' }}</p>
+  </div>
+  <div class="actions">
+    {% if r == 'student' and p.student_id == g.user.id %}
+      {% if p.topic_status != 'Approved' %}<a class="btn ghost" href="{{ url_for('student.topic') }}">Edit topic</a>{% endif %}
+      {% if can_submit %}
+        <a class="btn gold" href="{{ url_for('student.submit') }}">⇪ Submit {{ p.stage }}</a>{% endif %}
+    {% endif %}
+    {% if r in ('coordinator','admin') %}<a class="btn ghost" href="{{ url_for('coordinator.edit_project', project_id=p.id) }}">Edit project</a>{% endif %}
+    {% if r == 'examiner' %}<a class="btn gold" href="{{ url_for('examiner.evaluate', project_id=p.id) }}">Evaluation form</a>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h3>Research progress</h3>
+    <span>Topic: {{ m.badge(p.topic_status) }} &nbsp; Stage: {{ m.stage_badge(p.stage) }}</span></div>
+  {{ m.stepper(p.stage) }}
+  {% if deadline and p.stage != 'Completed' %}
+    <p class="muted" style="margin:10px 0 0">📅 Next deadline for <b>{{ p.stage }}</b>: {{ deadline.title }} — <b>{{ deadline.due_date|d }}</b></p>
+  {% endif %}
+</div>
+
+{% if p.stage == 'Completed' and p.final_grade and (r != 'student' or p.stage == 'Completed') %}
+<div class="card" style="border-color:#b5e2c4;background:#f6fcf8">
+  <div style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+    <div><small class="muted">FINAL GRADE</small><div class="big-grade">{{ p.final_grade }}</div></div>
+    <div><small class="muted">FINAL SCORE</small><div class="big-grade" style="font-size:2rem">{{ p.final_score }}%</div></div>
+    <div style="flex:1"><small class="muted">RESULT</small><h2 style="margin:2px 0">{{ p.final_remark }}</h2>
+      <p class="muted" style="margin:0">Research project completed on {{ p.completed_at|d }}.</p></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid g-main">
+  <div>
+    <div class="card">
+      <div class="card-head"><h3>Submissions &amp; feedback history</h3><small class="muted">{{ subs|length }} document(s)</small></div>
+      {% set any = namespace(v=false) %}
+      {% for stage, items in by_stage.items() %}
+        {% if items %}{% set any.v = true %}
+        <div class="stage-block">
+          <header><span>{{ stage }}</span>{{ m.badge(items[0].status) }}</header>
+          <div class="body">
+            {% for s in items %}
+            <div class="version">
+              <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div><b>Version {{ s.version }}</b> · <a href="{{ url_for('main.download', sub_id=s.id) }}">{{ s.original_name }}</a>
+                  <small class="muted">({{ human_size(s.file_size) }}) · submitted {{ s.submitted_at|dt }}</small></div>
+                <div class="actions">{{ m.badge(s.status) }}
+                  {% if r == 'supervisor' and p.supervisor_id == g.user.id %}<a class="btn sm" href="{{ url_for('supervisor.review', sub_id=s.id) }}">{{ 'Review' if s.status in ('Submitted','Under Review') else 'Open' }}</a>{% endif %}
+                </div>
+              </div>
+              {% if s.notes %}<p class="muted" style="margin:4px 0 0;font-size:13px">Student note: {{ s.notes }}</p>{% endif %}
+              {% for f in feedback_by_sub.get(s.id, []) %}
+                <div class="feedback"><div class="meta"><b>{{ f.author_name }}</b> · {{ f.created_at|dt }}{% if f.decision %} · {{ m.badge(f.decision) }}{% endif %}</div>{{ f.comment }}</div>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% if not any.v %}<p class="empty">No documents have been submitted yet.</p>{% endif %}
+    </div>
+
+    {% if evaluations %}
+    <div class="card">
+      <h3>Examination</h3>
+      <div class="table-wrap"><table class="t">
+        <tr>{% if r != 'student' %}<th>Examiner</th>{% endif %}<th>Status</th><th>Score</th><th>Grade</th><th>Recommendation</th><th>Comments</th>{% if r in ('coordinator','admin') %}<th></th>{% endif %}</tr>
+        {% for e in evaluations %}
+        <tr>{% if r != 'student' %}<td>{{ e.examiner_name }}</td>{% endif %}
+          <td>{{ m.badge(e.status) }}</td><td>{{ e.score if e.score is not none else '—' }}</td><td>{{ e.grade or '—' }}</td>
+          <td>{{ e.recommendation or '—' }}</td><td style="max-width:320px">{{ e.comments or '' }}</td>
+          {% if r in ('coordinator','admin') %}<td>{% if e.status == 'Assigned' %}
+            <form class="inline" method="post" action="{{ url_for('coordinator.remove_examiner', eval_id=e.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm ghost" data-confirm="Remove this examiner?">Remove</button></form>{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </table></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Project details</h3>
+      <dl class="kv" style="grid-template-columns:110px 1fr">
+        <dt>Student</dt><dd>{{ p.student_name }}<br><small class="muted">{{ p.student_email }}</small></dd>
+        <dt>Programme</dt><dd>{{ p.student_programme or '—' }}</dd>
+        <dt>Department</dt><dd>{{ p.department_name or '—' }}<br><small class="muted">{{ p.school }}</small></dd>
+        <dt>Supervisor</dt><dd>{{ p.supervisor_name or 'Not assigned' }}{% if p.supervisor_email %}<br><small class="muted">{{ p.supervisor_email }}</small>{% endif %}</dd>
+        <dt>Keywords</dt><dd>{{ p.keywords or '—' }}</dd>
+        <dt>Registered</dt><dd>{{ p.created_at|d }}</dd>
+        <dt>Last update</dt><dd>{{ p.updated_at|dt }}</dd>
+      </dl>
+      {% if p.problem %}<h4 style="margin-top:14px">Problem statement</h4><p style="white-space:pre-wrap">{{ p.problem }}</p>{% endif %}
+      {% if p.objectives %}<h4>Objectives</h4><p style="white-space:pre-wrap">{{ p.objectives }}</p>{% endif %}
+      {% if p.topic_comment %}<div class="note"><b>Coordinator's comment on topic:</b> {{ p.topic_comment }}</div>{% endif %}
+    </div>
+
+    {% if r in ('coordinator','admin') %}
+      {% if p.topic_status == 'Pending' %}
+      <form class="card" method="post" action="{{ url_for('coordinator.decide_topic', project_id=p.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <h3>Review research topic</h3>
+        <div class="field"><label>Comment</label><textarea name="comment" placeholder="Required if rejecting"></textarea></div>
+        <div class="actions"><button class="btn green" name="decision" value="Approved">Approve topic</button>
+          <button class="btn red" name="decision" value="Rejected">Reject</button></div>
+      </form>
+      {% endif %}
+      {% if p.topic_status == 'Approved' and p.stage != 'Completed' %}
+      <form class="card" method="post" action="{{ url_for('coordinator.assign_supervisor', project_id=p.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <h3>{{ 'Change' if p.supervisor_id else 'Assign' }} supervisor</h3>
+        {% if supervisors %}
+        <div class="field"><select name="supervisor_id" required>
+          <option value="">— Select supervisor —</option>
+          {% for s in supervisors %}<option value="{{ s.id }}" {{ 'selected' if s.id == p.supervisor_id }}>{{ s.full_name }} ({{ s.load }} active)</option>{% endfor %}
+        </select>
+        <div class="help">Only supervisors in the student's department ({{ p.department_name or 'no department set' }}) are listed.</div></div>
+        <button class="btn">Save supervisor</button>
+        {% else %}
+        <p class="note" style="margin:0">No active supervisor is registered in <b>{{ p.department_name or 'this project\'s department' }}</b> yet.
+          An administrator must create one (Users &amp; Accounts → New user → role <i>Research Supervisor</i>, same department) before you can assign this student.</p>
+        {% endif %}
+      </form>
+      {% endif %}
+      {% if p.stage == 'Examination' %}
+      <form class="card" method="post" action="{{ url_for('coordinator.assign_examiner', project_id=p.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <h3>Assign examiner</h3>
+        {% if examiners %}
+        <div class="field"><select name="examiner_id" required><option value="">— Select examiner —</option>
+          {% for e in examiners %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}</select></div>
+        <button class="btn">Assign examiner</button>
+        {% else %}<p class="muted">All available examiners are already assigned.</p>{% endif %}
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Submission History{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Submission history</h1><p>Every document you have submitted, with its review status.</p></div>
+  {% if project %}<a class="btn ghost" href="{{ url_for('main.project_detail', project_id=project.id) }}">View feedback in full</a>{% endif %}</div>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Stage</th><th>Version</th><th>Document</th><th>Submitted</th><th>Status</th><th>Reviewed</th><th>Feedback</th></tr>
+  {% for s in rows %}
+  <tr><td>{{ s.stage }}</td><td>v{{ s.version }}</td><td><a href="{{ url_for('main.download', sub_id=s.id) }}">{{ s.original_name }}</a><br><small class="muted">{{ human_size(s.file_size) }}</small></td>
+    <td>{{ s.submitted_at|dt }}</td><td>{{ m.badge(s.status) }}</td><td>{{ s.reviewed_at|dt }}</td>
+    <td>{% if s.fb_count %}<a href="{{ url_for('main.project_detail', project_id=project.id) }}">{{ s.fb_count }} comment(s)</a>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No submissions yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

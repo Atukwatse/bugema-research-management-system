@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Departments</h1><p>Departments and schools used to group students and research projects.</p></div></div>
+<div class="grid g-main">
+  <div class="card"><div class="table-wrap"><table class="t">
+    <tr><th>Department</th><th>School</th><th>Users</th><th>Projects</th><th></th></tr>
+    {% for d in rows %}<tr><td>{{ d.name }}</td><td>{{ d.school }}</td><td>{{ d.users }}</td><td>{{ d.projects }}</td>
+      <td><div class="actions"><a class="btn sm ghost" href="{{ url_for('admin.departments', edit=d.id) }}">Edit</a>
+        {% if not d.users and not d.projects %}<form class="inline" method="post" action="{{ url_for('admin.delete_department', did=d.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm red" data-confirm="Delete {{ d.name }}?">Delete</button></form>{% endif %}</div></td></tr>
+    {% endfor %}</table></div></div>
+  {% set e = (rows|selectattr('id', 'equalto', edit_id)|first) if edit_id else none %}
+  <form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% if e %}<input type="hidden" name="id" value="{{ e.id }}">{% endif %}
+    <h3>{{ 'Edit department' if e else 'Add department' }}</h3>
+    <div class="field"><label>Department name *</label><input type="text" name="name" value="{{ e.name if e else '' }}" required></div>
+    <div class="field"><label>School / Faculty *</label><input type="text" name="school" value="{{ e.school if e else '' }}" required></div>
+    <div class="actions"><button class="btn">{{ 'Save' if e else 'Add department' }}</button>{% if e %}<a class="btn ghost" href="{{ url_for('admin.departments') }}">Cancel</a>{% endif %}</div>
+  </form>
+</div>
+{% endblock %}

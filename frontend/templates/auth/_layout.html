@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Bugema RMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand" style="border:0;padding:0">
+      <div class="logo">BU</div>
+      <div><b>Bugema University</b><span>Excellence in Service</span></div>
+    </div>
+    <div>
+      <h1>Research Management System</h1>
+      <p style="font-size:1.05rem;color:#c9d7ec">One place for undergraduate research — from topic proposal to final results.</p>
+      <ul>
+        <li>Submit research documents and track every version</li>
+        <li>Receive supervisor feedback and correction requests</li>
+        <li>Follow your progress: Proposal → Data Collection → Report → Examination</li>
+        <li>Coordinator dashboards and downloadable progress reports</li>
+      </ul>
+    </div>
+    <small style="color:#8fa6c6">© {{ now.year }} Bugema University · School of Science and Technology</small>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card {% block cardclass %}{% endblock %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </section>
+</div>
+</body>
+</html>

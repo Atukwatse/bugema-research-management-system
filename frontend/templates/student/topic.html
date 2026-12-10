@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Research Topic{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Revise research topic' if project else 'Propose a research topic' }}</h1>
+  <p>Your topic is sent to the department research coordinator for approval.</p></div></div>
+{% if project and project.topic_status == 'Rejected' and project.topic_comment %}
+  <div class="flash danger"><b>Coordinator's comment:</b> {{ project.topic_comment }}</div>
+{% elif project and project.topic_status == 'Pending' %}
+  <div class="flash info">This topic is awaiting approval. You can still edit it.</div>
+{% endif %}
+<form method="post" class="card" style="max-width:820px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>Research title *</label><input type="text" name="title" value="{{ form.title or '' }}" required maxlength="300"></div>
+  <div class="field"><label>Problem statement *</label><textarea name="problem" required>{{ form.problem or '' }}</textarea>
+    <div class="help">Briefly describe the problem your research will address.</div></div>
+  <div class="field"><label>Objectives *</label><textarea name="objectives" required>{{ form.objectives or '' }}</textarea></div>
+  <div class="field"><label>Keywords</label><input type="text" name="keywords" value="{{ form.keywords or '' }}" placeholder="e.g. mobile money, SMEs, adoption"></div>
+  <button class="btn gold">Submit topic for approval</button>
+</form>
+{% endblock %}

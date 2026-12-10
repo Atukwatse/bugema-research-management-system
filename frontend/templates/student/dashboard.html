@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ g.user.full_name.split()[0] }} 👋</h1><p>{{ g.user.programme or 'Student' }} · {{ g.user.department_name or '' }}</p></div>
+  {% if project and project.stage in SUBMISSION_STAGES %}<a class="btn {{ 'ghost' if block else 'gold' }}" href="{{ url_for('student.submit') }}">⇪ Submit {{ project.stage }} document</a>{% endif %}
+</div>
+
+{% if not project %}
+  <div class="card" style="text-align:center;padding:40px">
+    <h2>Start your research journey</h2>
+    <p class="muted">Register your research topic. The department research coordinator will review it and assign you a supervisor.</p>
+    <a class="btn gold" href="{{ url_for('student.topic') }}">✎ Propose research topic</a>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="card-head"><div><small class="muted">MY RESEARCH PROJECT</small>
+      <h2 style="margin:2px 0"><a href="{{ url_for('main.project_detail', project_id=project.id) }}">{{ project.title }}</a></h2></div>
+      {{ m.stage_badge(project.stage) }}</div>
+    {{ m.stepper(project.stage) }}
+  </div>
+
+  {% if project.topic_status == 'Rejected' %}
+    <div class="flash danger"><b>Your topic was not approved.</b> {{ project.topic_comment }} <a href="{{ url_for('student.topic') }}">Revise and resubmit →</a></div>
+  {% elif project.topic_status == 'Pending' %}
+    <div class="flash info">Your research topic is awaiting approval by the department research coordinator.</div>
+  {% elif block %}
+    <div class="note">{{ block }} <a href="{{ url_for('student.submit') }}">See what you need to submit →</a></div>
+  {% endif %}
+
+  <div class="stats">
+    <div class="stat"><div class="label">Current stage</div><div class="value" style="font-size:1.25rem">{{ project.stage }}</div><div class="hint">{{ stage_progress(project.stage) }}% complete</div></div>
+    <div class="stat gold"><div class="label">Total submissions</div><div class="value">{{ counts.values()|sum }}</div><div class="hint">all versions kept</div></div>
+    <div class="stat {{ 'red' if counts.get('Corrections Required') else 'green' }}"><div class="label">Need corrections</div><div class="value">{{ counts.get('Corrections Required', 0) }}</div></div>
+    <div class="stat green"><div class="label">Approved</div><div class="value">{{ counts.get('Approved', 0) }}</div></div>
+  </div>
+
+  <div class="grid g-main">
+    <div>
+      <div class="card">
+        <div class="card-head"><h3>Latest submission status</h3>{% if latest %}<a href="{{ url_for('student.submissions') }}">View history →</a>{% endif %}</div>
+        {% if latest %}
+          <p><b>{{ latest.stage }} — version {{ latest.version }}</b> · <a href="{{ url_for('main.download', sub_id=latest.id) }}">{{ latest.original_name }}</a> <small class="muted">submitted {{ latest.submitted_at|dt }}</small></p>
+          {{ m.pipeline(latest.status) }}
+        {% else %}<p class="muted">You have not submitted any documents yet.</p>{% endif %}
+      </div>
+      <div class="card">
+        <h3>Recent supervisor feedback</h3>
+        {% for f in feedback %}
+          <div class="feedback"><div class="meta"><b>{{ f.author_name }}</b> on {{ f.stage }} v{{ f.version }} · {{ f.created_at|dt }} {% if f.decision %}{{ m.badge(f.decision) }}{% endif %}</div>{{ f.comment }}</div>
+        {% else %}<p class="muted">No feedback yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>My supervisor</h3>
+        {% if project.supervisor_name %}
+          <p style="margin:0"><b>{{ project.supervisor_name }}</b><br><small class="muted">{{ project.supervisor_email }}{% if project.supervisor_phone %} · {{ project.supervisor_phone }}{% endif %}</small></p>
+        {% else %}<p class="muted" style="margin:0">Not yet assigned.</p>{% endif %}
+      </div>
+      {% if project.stage == 'Completed' %}
+      <div class="card" style="background:#f6fcf8;border-color:#b5e2c4">
+        <h3>Final results</h3>
+        <div class="big-grade">{{ project.final_grade }}</div>
+        <p style="margin:6px 0 0">{{ project.final_score }}% · {{ project.final_remark }}</p>
+      </div>
+      {% endif %}
+      <div class="card">
+        <div class="card-head"><h3>Upcoming deadlines</h3><a href="{{ url_for('main.deadlines') }}">All →</a></div>
+        <ul class="list">{% for d in deadlines %}<li><div style="flex:1">{{ d.title }}<br><small class="muted">{{ d.stage }}</small></div><span class="when"><b>{{ d.due_date|d }}</b></span></li>
+        {% else %}<li class="muted">No upcoming deadlines.</li>{% endfor %}</ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Notifications</h3><a href="{{ url_for('main.notifications') }}">All →</a></div>
+        <ul class="list">{% for n in notes %}<li><a href="{{ url_for('main.open_notification', nid=n.id) }}" class="{{ 'unread' if not n.is_read }}" style="color:inherit;flex:1;font-size:13.5px">{{ n.message }}</a></li>
+        {% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

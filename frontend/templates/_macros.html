@@ -1,0 +1,49 @@
+{% macro badge(status) -%}
+  <span class="badge {{ status|badge }}">{{ status or '—' }}</span>
+{%- endmacro %}
+
+{% macro stage_badge(stage) -%}
+  <span class="badge {{ 'ok' if stage == 'Completed' else ('warn' if stage == 'Examination' else 'info') }}">{{ stage }}</span>
+{%- endmacro %}
+
+{% macro progress(stage, label=True) -%}
+  {% set pct = stage_progress(stage) %}
+  <div style="display:flex;align-items:center;gap:8px;min-width:120px">
+    <div class="progress" style="flex:1"><span style="width: {{ pct }}%"></span></div>
+    {% if label %}<small>{{ pct }}%</small>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro stepper(stage) -%}
+  {% set cur = STAGES.index(stage) if stage in STAGES else 0 %}
+  <div class="stepper">
+    {% for st in STAGES %}
+      <div class="step {{ 'done' if loop.index0 < cur or stage == 'Completed' else ('current' if loop.index0 == cur else '') }}">
+        <div class="dot">{% if loop.index0 < cur or stage == 'Completed' %}✓{% else %}{{ loop.index }}{% endif %}</div>{{ st }}
+      </div>
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{# Submitted → Under Review → Corrections Required → Approved (traceability slide, FR03) #}
+{% macro pipeline(status) -%}
+  {% set order = ['Submitted', 'Under Review', 'Corrections Required', 'Approved'] %}
+  {% set idx = order.index(status) if status in order else -1 %}
+  <div class="pipeline">
+    {% for s in order %}
+      {% set on = (loop.index0 <= idx and not (s == 'Corrections Required' and status == 'Approved')) %}
+      <span class="pill {{ 'on' if on }} {{ 'ok' if on and s == 'Approved' }} {{ 'warn' if on and s == 'Corrections Required' }}">{{ s }}</span>
+      {% if not loop.last %}<span class="arrow">→</span>{% endif %}
+    {% endfor %}
+    {% if status == 'Rejected' %}<span class="arrow">→</span><span class="pill on bad">Rejected</span>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro bars(data, color='') -%}
+  {% set mx = (data.values()|max) if data and data.values()|max > 0 else 1 %}
+  <div class="bars">
+    {% for k, v in data.items() %}
+      <div class="bar"><span>{{ k }}</span><div class="track"><div class="fill {{ color }}" style="width: {{ (v / mx * 100)|round }}%"></div></div><b>{{ v }}</b></div>
+    {% endfor %}
+  </div>
+{%- endmacro %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research reports</h1><p>Generate, print or download reports for {{ g.user.department_name or 'all departments' }}.</p></div>
+  <div class="actions"><a class="btn ghost" href="{{ url_for('coordinator.report_print', kind=kind) }}" target="_blank">🖨 Print / Save as PDF</a>
+    <a class="btn" href="{{ url_for('coordinator.report_csv', kind=kind) }}">⇩ Download (Excel CSV)</a></div></div>
+<div class="card" style="padding:10px 14px"><div class="pipeline">
+  {% for k, label in reports.items() %}<a class="pill {{ 'on' if k == kind }}" href="{{ url_for('coordinator.reports', type=k) }}" style="text-decoration:none">{{ label }}</a>{% endfor %}
+</div></div>
+{% if kind == 'progress' %}
+<div class="stats">
+  <div class="stat"><div class="label">Projects</div><div class="value">{{ s.total }}</div></div>
+  <div class="stat gold"><div class="label">Pending topics</div><div class="value">{{ s.pending_topics }}</div></div>
+  <div class="stat"><div class="label">Awaiting review</div><div class="value">{{ s.awaiting_review }}</div></div>
+  <div class="stat green"><div class="label">Completed</div><div class="value">{{ s.completed }}</div></div>
+</div>
+{% endif %}
+<div class="card"><div class="card-head"><h3>{{ reports[kind] }}</h3><small class="muted">{{ data|length }} row(s) · generated {{ today.strftime('%d %b %Y') }}</small></div>
+<div class="table-wrap"><table class="t">
+  <tr>{% for h in header %}<th>{{ h }}</th>{% endfor %}</tr>
+  {% for row in data %}<tr>{% for c in row %}<td>{% if header[loop.index0] in ('Status','Latest Submission Status','Topic') %}{{ m.badge(c) }}{% elif header[loop.index0] == 'Progress %' %}{{ c }}%{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ header|length }}" class="empty">No data for this report yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

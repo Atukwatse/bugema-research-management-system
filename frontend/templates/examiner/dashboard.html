@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Assigned Research{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Examiner dashboard</h1><p>Research projects assigned to you for evaluation.</p></div></div>
+<div class="stats">
+  <div class="stat gold"><div class="label">Awaiting evaluation</div><div class="value">{{ pending|length }}</div></div>
+  <div class="stat green"><div class="label">Evaluated</div><div class="value">{{ done|length }}</div></div>
+  <div class="stat"><div class="label">Average score given</div><div class="value">{{ avg if avg is not none else '—' }}</div></div>
+</div>
+<div class="card"><h3>Awaiting evaluation</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Research title</th><th>Department</th><th>Supervisor</th><th>Assigned</th><th></th></tr>
+  {% for r in pending %}<tr><td><b>{{ r.student_name }}</b><br><small class="muted">{{ r.student_reg }}</small></td><td style="max-width:340px">{{ r.title }}</td><td>{{ r.department_name }}</td><td>{{ r.supervisor_name }}</td><td>{{ r.assigned_at|d }}</td>
+    <td><a class="btn sm gold" href="{{ url_for('examiner.evaluate', project_id=r.project_id) }}">Evaluate</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No research is waiting for your evaluation.</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><h3>Completed evaluations</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Research title</th><th>Score</th><th>Grade</th><th>Recommendation</th><th>Submitted</th><th></th></tr>
+  {% for r in done %}<tr><td>{{ r.student_name }}</td><td style="max-width:340px">{{ r.title }}</td><td>{{ r.score }}</td><td><b>{{ r.grade }}</b></td><td>{{ r.recommendation }}</td><td>{{ r.submitted_at|d }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('examiner.evaluate', project_id=r.project_id) }}">View</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No evaluations submitted yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

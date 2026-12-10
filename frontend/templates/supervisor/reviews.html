@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Reviews & Feedback{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reviews &amp; feedback</h1><p>Documents awaiting review and those you have already reviewed.</p></div></div>
+<div class="card"><h3>Awaiting review ({{ pending|length }})</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Stage</th><th>Version</th><th>Document</th><th>Submitted</th><th>Status</th><th></th></tr>
+  {% for s in pending %}<tr><td>{{ s.student_name }}</td><td>{{ s.stage }}</td><td>v{{ s.version }}</td><td><a href="{{ url_for('main.download', sub_id=s.id, view=1) }}" target="_blank">{{ s.original_name }}</a> <a class="muted" href="{{ url_for('main.download', sub_id=s.id) }}" title="Download">⇩</a></td><td>{{ s.submitted_at|dt }}</td><td>{{ m.badge(s.status) }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('main.download', sub_id=s.id, view=1) }}" target="_blank">👁 Open</a>
+      <a class="btn sm gold" href="{{ url_for('supervisor.review', sub_id=s.id) }}">Review</a></td></tr>
+  {% else %}<tr><td colspan="7" class="empty">No documents waiting for review.</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><h3>Recently reviewed</h3><div class="table-wrap"><table class="t">
+  <tr><th>Student</th><th>Stage</th><th>Version</th><th>Decision</th><th>Reviewed</th><th></th></tr>
+  {% for s in reviewed %}<tr><td>{{ s.student_name }}</td><td>{{ s.stage }}</td><td>v{{ s.version }}</td><td>{{ m.badge(s.status) }}</td><td>{{ s.reviewed_at|dt }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('supervisor.review', sub_id=s.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Nothing reviewed yet.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

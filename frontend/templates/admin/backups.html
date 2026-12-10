@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Backup & Recovery{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Backup &amp; recovery</h1><p>Each backup contains the full database and every uploaded research document (NFR10).</p></div>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn gold">💾 Create backup now</button></form></div>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Backup file</th><th>Created</th><th>Size</th><th></th></tr>
+  {% for b in rows %}<tr><td><code>{{ b.name }}</code></td><td>{{ b.created }}</td><td>{{ human_size(b.size) }}</td>
+    <td><div class="actions"><a class="btn sm" href="{{ url_for('admin.download_backup', name=b.name) }}">⇩ Download</a>
+      <form class="inline" method="post" action="{{ url_for('admin.delete_backup', name=b.name) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm ghost" data-confirm="Delete this backup permanently?">Delete</button></form></div></td></tr>
+  {% else %}<tr><td colspan="4" class="empty">No backups yet.</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><h3>How to restore</h3>
+  <ol style="margin:0;padding-left:20px">
+    <li>Stop the system (press <code>CTRL+C</code> in the terminal window).</li>
+    <li>Run <code>python run.py --restore instance/backups/&lt;backup file&gt;.zip</code></li>
+    <li>Start the system again with <code>python run.py</code>.</li>
+  </ol>
+  <p class="muted" style="margin-top:10px">Tip: copy downloaded backups to another drive or cloud storage. Automatic backups can be scheduled with Windows Task Scheduler running <code>python run.py --backup</code>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Research Calendar{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Research Calendar</h1><p>Deadlines for each research stage.</p></div>
+  {% if g.user.role in ('coordinator','admin') %}<a class="btn" href="{{ url_for('coordinator.deadlines') }}">Manage deadlines</a>{% endif %}
+</div>
+<div class="card"><div class="table-wrap"><table class="t">
+  <tr><th>Due date</th><th>Deadline</th><th>Stage</th><th>Applies to</th><th>Status</th></tr>
+  {% for d in rows %}
+  {% set days = ((d.due_date|string)[:10]) %}
+  <tr><td><b>{{ d.due_date|d }}</b></td><td>{{ d.title }}</td><td>{{ d.stage }}</td><td>{{ d.department_name or 'All departments' }}</td>
+      <td>{% if d.due_date < now.strftime('%Y-%m-%d') %}<span class="badge gray">Passed</span>{% else %}<span class="badge info">Upcoming</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No deadlines have been set.</td></tr>{% endfor %}
+</table></div></div>
+{% endblock %}

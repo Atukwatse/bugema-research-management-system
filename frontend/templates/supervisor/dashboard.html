@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Supervisor Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Supervisor dashboard</h1><p>{{ g.user.full_name }} · {{ g.user.department_name or '' }}</p></div></div>
+<div class="stats">
+  <div class="stat"><div class="label">Assigned students</div><div class="value">{{ students|length }}</div></div>
+  <div class="stat gold"><div class="label">Awaiting your review</div><div class="value">{{ pending|length }}</div><div class="hint"><a href="{{ url_for('supervisor.reviews') }}">Open review queue →</a></div></div>
+  <div class="stat"><div class="label">In examination</div><div class="value">{{ stage_counts.get('Examination', 0) }}</div></div>
+  <div class="stat green"><div class="label">Completed</div><div class="value">{{ stage_counts.get('Completed', 0) }}</div></div>
+</div>
+<div class="grid g-main">
+  <div class="card">
+    <div class="card-head"><h3>Review queue</h3><a href="{{ url_for('supervisor.reviews') }}">All reviews →</a></div>
+    <ul class="list">
+      {% for s in pending %}
+      <li><div style="flex:1"><b>{{ s.student_name }}</b> — {{ s.stage }} v{{ s.version }} {{ m.badge(s.status) }}<br><small class="muted"><a href="{{ url_for('main.download', sub_id=s.id, view=1) }}" target="_blank">{{ s.original_name }}</a> · submitted {{ s.submitted_at|dt }}</small></div>
+        <a class="btn sm ghost" href="{{ url_for('main.download', sub_id=s.id, view=1) }}" target="_blank">👁 Open</a>
+        <a class="btn sm gold" href="{{ url_for('supervisor.review', sub_id=s.id) }}">Review</a></li>
+      {% else %}<li class="muted">You're all caught up — no documents waiting for review.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Students by stage</h3>
+    {{ m.bars(stage_counts or {'No students': 0}) }}
+    <h3 style="margin-top:18px">Your recent feedback</h3>
+    <ul class="list">{% for f in recent_fb %}<li style="font-size:13px"><div style="flex:1"><a href="{{ url_for('main.project_detail', project_id=f.project_id) }}">{{ f.student_name }}</a> · {{ f.stage }} v{{ f.version }} {% if f.decision %}{{ m.badge(f.decision) }}{% endif %}<br><small class="muted">{{ f.comment[:90] }}{{ '…' if f.comment|length > 90 }}</small></div></li>
+    {% else %}<li class="muted">No feedback given yet.</li>{% endfor %}</ul>
+  </div>
+</div>
+<div class="card"><div class="card-head"><h3>My students</h3><a href="{{ url_for('supervisor.students') }}">Full list →</a></div>{% include 'supervisor/_table.html' %}</div>
+{% endblock %}

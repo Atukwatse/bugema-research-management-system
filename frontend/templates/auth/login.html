@@ -1,0 +1,27 @@
+{% extends 'auth/_layout.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<h1>Welcome back</h1>
+<p class="muted">Log in with your Bugema University email address.</p>
+<form method="post" class="card" style="margin-top:14px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label for="email">Email address</label>
+    <input type="email" id="email" name="email" required autofocus placeholder="name@bugema.ac.ug"></div>
+  <div class="field"><label for="password">Password</label>
+    <input type="password" id="password" name="password" required></div>
+  <button class="btn" style="width:100%;justify-content:center">Log in</button>
+  <p style="margin:14px 0 0;text-align:center;font-size:13.5px">New student? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</form>
+<div class="demo-box">
+  <b>Demo accounts</b> <span class="muted">(available after running <code>python run.py --demo</code>) — click to fill</span>
+  <table>
+    {% for role, email, pw in [('Student','student@bugema.ac.ug','Password@123'),
+                                ('Supervisor','supervisor@bugema.ac.ug','Password@123'),
+                                ('Coordinator','coordinator@bugema.ac.ug','Password@123'),
+                                ('Examiner','examiner@bugema.ac.ug','Password@123'),
+                                ('Administrator','admin@bugema.ac.ug','Admin@123')] %}
+    <tr><td>{{ role }}</td><td><button type="button" data-login="{{ email }}" data-pw="{{ pw }}">{{ email }}</button></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

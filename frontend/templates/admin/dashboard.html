@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>System administration</h1><p>Users, roles, access, logs and backups.</p></div>
+  <div class="actions"><a class="btn" href="{{ url_for('admin.new_user') }}">+ New user</a>
+    <form class="inline" method="post" action="{{ url_for('admin.backups') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn gold">💾 Back up now</button></form></div></div>
+<div class="stats">
+  {% for role, label in ROLES.items() %}<div class="stat {{ loop.cycle('', 'gold', 'green', '', 'red') }}"><a href="{{ url_for('admin.users', role=role) }}"><div class="label">{{ label }}s</div><div class="value">{{ counts[role] }}</div></a></div>{% endfor %}
+</div>
+<div class="grid g3">
+  <div class="card"><h3>System</h3><dl class="kv" style="grid-template-columns:130px 1fr">
+    <dt>Research projects</dt><dd>{{ totals.projects }}</dd><dt>Submissions</dt><dd>{{ totals.submissions }}</dd>
+    <dt>Departments</dt><dd>{{ totals.departments }}</dd><dt>Document storage</dt><dd>{{ human_size(totals.storage) }}</dd>
+    <dt>Database size</dt><dd>{{ human_size(totals.db_size) }}</dd></dl></div>
+  <div class="card"><h3>Security</h3><dl class="kv" style="grid-template-columns:150px 1fr">
+    <dt>Inactive accounts</dt><dd>{{ inactive }}</dd>
+    <dt>Failed logins (24h)</dt><dd>{% if failed %}<span class="badge bad">{{ failed }}</span>{% else %}<span class="badge ok">0</span>{% endif %}</dd>
+    <dt>Passwords</dt><dd>Hashed (PBKDF2/scrypt)</dd><dt>Forms</dt><dd>CSRF protected</dd></dl></div>
+  <div class="card"><h3>Backup &amp; recovery</h3>
+    {% if last_backup %}<p>Last backup:<br><b>{{ last_backup.created }}</b><br><small class="muted">{{ last_backup.name }} · {{ human_size(last_backup.size) }}</small></p>
+    {% else %}<p class="flash warning" style="margin:0 0 10px">No backup has been made yet.</p>{% endif %}
+    <a href="{{ url_for('admin.backups') }}">Manage backups →</a></div>
+</div>
+<div class="card" style="margin-top:18px"><div class="card-head"><h3>Recent activity</h3><a href="{{ url_for('admin.logs') }}">All logs →</a></div>
+  <div class="table-wrap"><table class="t"><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr>
+  {% for l in logs %}<tr><td>{{ l.created_at|dt }}</td><td>{{ l.full_name or 'System' }}</td><td><code>{{ l.action }}</code></td><td>{{ l.details }}</td></tr>{% endfor %}</table></div></div>
+{% endblock %}
