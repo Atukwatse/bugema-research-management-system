@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: bugema-rms
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: RMS_SECRET_KEY
+        generateValue: true
+      # Free plan has an ephemeral disk: the database and uploads reset on every
+      # deploy/restart. Attach a paid disk and point these at it to persist data:
+      # - key: RMS_DATABASE
+      #   value: /var/data/rms.sqlite3
+      # - key: RMS_UPLOAD_FOLDER
+      #   value: /var/data/uploads
+      # - key: RMS_BACKUP_FOLDER
+      #   value: /var/data/backups

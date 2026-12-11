@@ -38,9 +38,9 @@ def create_app(test_config=None):
 
     app.config.update(
         SECRET_KEY=os.environ.get("RMS_SECRET_KEY") or _secret_key(app.instance_path),
-        DATABASE=os.path.join(app.instance_path, "rms.sqlite3"),
-        UPLOAD_FOLDER=os.path.join(app.instance_path, "uploads"),
-        BACKUP_FOLDER=os.path.join(app.instance_path, "backups"),
+        DATABASE=os.environ.get("RMS_DATABASE") or os.path.join(app.instance_path, "rms.sqlite3"),
+        UPLOAD_FOLDER=os.environ.get("RMS_UPLOAD_FOLDER") or os.path.join(app.instance_path, "uploads"),
+        BACKUP_FOLDER=os.environ.get("RMS_BACKUP_FOLDER") or os.path.join(app.instance_path, "backups"),
         MAX_CONTENT_LENGTH=25 * 1024 * 1024,  # 25 MB per upload
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
